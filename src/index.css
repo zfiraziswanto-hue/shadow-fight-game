@@ -1,0 +1,573 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cinzel", Georgia, serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-cyan: #22d3ee;
+  --color-pink: #ec4899;
+  --color-amber: #facc15;
+  --color-red: #ef4444;
+}
+
+@layer utilities {
+  /* Dynamic retro animation triggers */
+  @keyframes scanline-anim {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+
+  @keyframes pulse-red-moon {
+    0%, 100% { opacity: 0.12; transform: translate(-50%, 0) scale(1.0); filter: blur(8px); }
+    50% { opacity: 0.22; transform: translate(-50%, -4px) scale(1.06); filter: blur(14px); }
+  }
+
+  .shadow-glow-red {
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.45);
+  }
+
+  .shadow-glow-cyan {
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.45);
+  }
+
+  .hero-selection-card {
+    transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-selection-card:hover {
+    transform: translateY(-2px);
+    background-color: rgba(17, 17, 24, 0.8);
+  }
+}
+
+body {
+  background-color: #040406;
+}
+
+/* -------------------------------------------------------------
+   CYBERPUNK SKIN TOKO OVERLAY SYSTEM (SIJA STYLES)
+   ------------------------------------------------------------- */
+.shop-accent-btn {
+  border-color: rgba(34, 211, 238, 0.25) !important;
+  background-color: #0b1116 !important;
+}
+
+.shop-accent-btn:hover {
+  background-color: rgba(34, 211, 238, 0.08) !important;
+  border-color: var(--color-cyan) !important;
+  box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+}
+
+/* Shop Scene Base Grid */
+#scene-shop {
+  background-color: #030306;
+  padding: 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #1a1a2e #030306;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #14141f;
+  padding-bottom: 11px;
+  margin-bottom: 16px;
+}
+
+.shop-title-wrapper {
+  flex-grow: 1;
+  margin-left: 20px;
+}
+
+.shop-headline {
+  background: linear-gradient(180deg, #ffffff 0%, #00ffcc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 8px rgba(0, 255, 204, 0.2);
+}
+
+.coin-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #0a0e14;
+  border: 1px solid #1a2436;
+  border-radius: 20px;
+  padding: 6px 14px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.coin-icon {
+  font-size: 16px;
+  animation: floatSway 2s infinite alternate;
+}
+
+.coin-count {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: #facc15;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+}
+
+.coin-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  color: #a0a0b0;
+  letter-spacing: 1px;
+}
+
+/* Layout Split */
+.shop-main-layout {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 20px;
+  height: calc(100% - 85px);
+}
+
+.shop-grid-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.shop-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Skin Card Styles */
+.shop-item-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background-color: #08080f;
+  border: 1px solid #12121f;
+  border-radius: 12px;
+  padding: 12px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.shop-item-card:hover {
+  transform: translateY(-2px);
+  background-color: #0a0a16;
+  border-color: #22223a;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Equipped State Glow */
+.equipped-card {
+  border-color: rgba(34, 211, 238, 0.4) !important;
+  background-color: #080d14 !important;
+  box-shadow: 0 0 15px rgba(34, 211, 238, 0.08);
+}
+
+/* Card Visual Previews (Stylized Stickmen) */
+.item-visual-preview {
+  width: 70px;
+  height: 70px;
+  background-color: #030306;
+  border: 1px solid #161626;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-line-sword {
+  position: absolute;
+  width: 2px;
+  height: 48px;
+  transform: rotate(35deg);
+  border-radius: 2px;
+  top: 10px;
+}
+
+.preview-shadow-body {
+  width: 14px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #0b0b0d;
+  border: 1px solid #1d1d28;
+  position: relative;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Colors specifically for preview cards */
+.default-sword-color {
+  background-color: #ffffff;
+  box-shadow: 0 0 6px #ffffff;
+}
+
+.crimson-sword-color {
+  background-color: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
+}
+
+.crimson-preview {
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.crimson-accents::after {
+  content: "";
+  position: absolute;
+  top: 2px; right: -3px;
+  width: 6px; height: 3px;
+  background-color: #ef4444;
+  border-radius: 1px;
+  box-shadow: 0 0 4px #ef4444;
+}
+
+.emerald-sword-color {
+  background-color: #00ff66;
+  box-shadow: 0 0 10px #00ff66;
+}
+
+.emerald-preview {
+  border-color: rgba(0, 255, 102, 0.25);
+}
+
+.emerald-accents {
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.15);
+}
+
+.emerald-accents::before {
+  content: "";
+  position: absolute;
+  top: -4px; left: -2px;
+  width: 18px; height: 18px;
+  border: 1px dashed rgba(0, 255, 102, 0.4);
+  border-radius: 50%;
+  animation: tsubaRotate 4s linear infinite;
+}
+
+.item-details {
+  flex-grow: 1;
+}
+
+.item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.item-header strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: #fff;
+}
+
+.item-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.item-tag.free {
+  background-color: rgba(34, 211, 238, 0.1);
+  color: var(--color-cyan);
+}
+
+.item-tag.premium {
+  background-color: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.item-desc {
+  font-size: 11px;
+  color: #77778c;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.equip-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Core Buttons in Item Cards */
+.buy-btn-action {
+  background-color: #1a150e;
+  border: 1px solid var(--color-amber);
+  color: var(--color-amber);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.buy-btn-action:hover {
+  background-color: var(--color-amber);
+  color: #000;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+}
+
+.equip-group {
+  display: flex;
+  gap: 8px;
+}
+
+.equip-btn-action {
+  background-color: #11111a;
+  border: 1px solid #222235;
+  color: #a0a0b5;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.equip-btn-action:hover {
+  background-color: #1c1c2e;
+  border-color: #444465;
+  color: #ffffff;
+}
+
+/* Active Equip States (Distinct Coloring) */
+.active-p1 {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+  border-color: var(--color-red) !important;
+  color: #ff8888 !important;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+  box-shadow: inset 0 0 6px rgba(239, 68, 68, 0.3);
+}
+
+.active-p2 {
+  background-color: rgba(34, 211, 238, 0.2) !important;
+  border-color: var(--color-cyan) !important;
+  color: #88eeff !important;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(34, 211, 238, 0.5);
+  box-shadow: inset 0 0 6px rgba(34, 211, 238, 0.3);
+}
+
+/* Sidebar Panels styling */
+.simulation-topup-card, .security-info-card {
+  background-color: #05050a;
+  border: 1px solid #12121f;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.simulation-topup-card h3, .security-info-card h3 {
+  font-size: 14px;
+  margin: 6px 0 8px 0;
+  font-family: var(--font-sans);
+}
+
+.sidebar-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.sidebar-help {
+  font-size: 11px;
+  color: #616174;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.topup-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.topup-btn {
+  background-color: #0a0d08;
+  border: 1px solid rgba(132, 204, 22, 0.2);
+  border-radius: 8px;
+  padding: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.topup-btn:hover {
+  background-color: rgba(132, 204, 22, 0.08);
+  border-color: rgb(132, 204, 22);
+  box-shadow: 0 0 10px rgba(132, 204, 22, 0.25);
+}
+
+.koin-plus {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #84cc16;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(132, 204, 22, 0.3);
+}
+
+.price-tag {
+  font-size: 9px;
+  color: #55556a;
+  margin-top: 2px;
+}
+
+/* Integrity indicator */
+.integrity-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 6px;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.integrity-badge.secure {
+  background-color: rgba(132, 204, 22, 0.1);
+  color: #84cc16;
+  border: 1px solid rgba(132, 204, 22, 0.2);
+}
+
+.integrity-badge.compromised {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: var(--color-red);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  animation: pulse 1s infinite alternate;
+}
+
+.integrity-dot {
+  font-size: 12px;
+}
+
+/* Security Standards info */
+.security-text {
+  font-size: 11px;
+  color: #77778c;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.sec-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background-color: #020204;
+  border: 1px solid #0f0f18;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 14px;
+}
+
+.sec-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sec-row span:first-child {
+  color: #4f4f60;
+}
+
+.sec-row span:last-child {
+  color: #a0a0b0;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px dashed #202030;
+  color: #505065;
+  padding: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.ghost-btn:hover {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+  background-color: rgba(34, 211, 238, 0.03);
+}
+
+/* Toast Floating Notification */
+.shop-toast-banner {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background-color: #0b0f19;
+  border: 1px solid #1b253b;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.5px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(34, 211, 238, 0.1);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+.shop-toast-banner.show-toast {
+  transform: translateX(-50%) translateY(0);
+}
+
+.shop-toast-banner.success {
+  border-color: rgba(34, 211, 238, 0.4);
+  color: #bef4ff;
+  background-color: #040910;
+}
+
+.shop-toast-banner.danger {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #ffcfcf;
+  background-color: #0d0404;
+}
+
+/* Animations */
+@keyframes floatSway {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3px); }
+}
+
+@keyframes tsubaRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

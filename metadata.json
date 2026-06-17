@@ -1,0 +1,6 @@
+{
+  "name": "2D Shadow Fighting Game",
+  "description": "An arcade 2D fighting game featuring shadow swordsmen battles, complete with a character select screen, AI mode, and couch VS mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

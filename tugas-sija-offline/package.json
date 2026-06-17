@@ -1,0 +1,45 @@
+{
+  "name": "shadow-blades",
+  "version": "1.0.0",
+  "description": "Shadow Blades - 2D Retro Silhouette Fighting Game",
+  "main": "main.js",
+  "author": "Pelajar SIJA",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.sija.shadowblades",
+    "productName": "Shadow Blades",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Shadow Blades",
+      "runAfterFinish": true
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "game.js",
+      "style.css"
+    ],
+    "asar": true
+  }
+}

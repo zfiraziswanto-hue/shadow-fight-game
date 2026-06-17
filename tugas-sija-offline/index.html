@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadow Blades - Cyberpunk Retro Sillhouette Duel</title>
+  <!-- Google Fonts for retro cyberpunk typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- CARD MAIN WRAPPER -->
+  <div class="game-container">
+    
+    <!-- BACKGROUND AMBIENT GRAPHICS -->
+    <div class="ambient-moon"></div>
+    <div class="ambient-blur"></div>
+
+    <!-- MUTE & QUIT TOP ROW (FOR ELECTRON INTEGRATION) -->
+    <div class="systray-top animate-fade">
+      <button id="global-mute-btn" class="sys-btn">
+        <span id="mute-icon">🔊</span> <span id="mute-text">SOUND ON</span>
+      </button>
+      <button id="global-quit-btn" class="sys-btn quit-accent-btn">
+        <span>❌ EXT-QUIT</span>
+      </button>
+    </div>
+
+    <!-- DIAGNOSTICS OVERLAY (TOGGLED VIA F3) -->
+    <div id="diagnostics" class="diagnostic-panel hidden">
+      <div class="diag-header">⚙️ ENGINE DIAGNOSTICS (F3 TO HIDE)</div>
+      <div class="diag-row"><span>SYSTEM FPS:</span><span id="diag-fps" class="color-green font-mono">60.00</span></div>
+      <div class="diag-row"><span>HITBOX OUTLINES:</span><span id="diag-hitboxes" class="color-amber font-mono">DISABLED [Change with F3]</span></div>
+      <div class="diag-divider"></div>
+      <div class="diag-section-title">PLAYER 1 STATE (KAGE)</div>
+      <div class="diag-row"><span>Coordinates (X,Y):</span><span id="diag-p1-coords" class="font-mono">0.0, 0.0</span></div>
+      <div class="diag-row"><span>Active Physics State:</span><span id="diag-p1-state" class="font-mono text-cyan">IDLE</span></div>
+      <div class="diag-row"><span>Weapon Stance Angle:</span><span id="diag-p1-weapon" class="font-mono text-amber">0°</span></div>
+      <div class="diag-divider"></div>
+      <div class="diag-section-title">PLAYER 2 STATE (RYU/AI)</div>
+      <div class="diag-row"><span>Coordinates (X,Y):</span><span id="diag-p2-coords" class="font-mono">0.0, 0.0</span></div>
+      <div class="diag-row"><span>Active Physics State:</span><span id="diag-p2-state" class="font-mono text-pink">IDLE</span></div>
+      <div class="diag-row"><span>Weapon Stance Angle:</span><span id="diag-p2-weapon" class="font-mono text-amber">0°</span></div>
+    </div>
+
+    <!-- TOAST NOTIFICATION POPUP -->
+    <div id="toast-wrapper" class="toast-container hidden"></div>
+
+    <!-- SCENE 1: MAIN MENU -->
+    <div id="scene-menu" class="scene active">
+      <div class="menu-header">
+        <div class="badge">⚔️ SIJA ELECTRON ENGINE v2.6.2</div>
+        <h1 class="main-title">SHADOW BLADES</h1>
+        <p class="subtitle">2D SILHOUETTE CYBERPUNK FIGHTER</p>
+      </div>
+
+      <div class="menu-actions">
+        <!-- SINGLE PLAYER BUTTON -->
+        <button id="mode-single-btn" class="mode-card">
+          <div class="card-left">
+            <span class="emoji">👤</span>
+            <div class="text-block">
+              <span class="title">SINGLE PLAYER (CAMPAIGN)</span>
+              <span class="desc">Duel maut taktis lawan kecerdasan Bot AI</span>
+            </div>
+          </div>
+          <span class="action-tag">&gt; DUEL</span>
+        </button>
+
+        <!-- TWO PLAYER PLAYER BUTTON -->
+        <button id="mode-multi-btn" class="mode-card">
+          <div class="card-left">
+            <span class="emoji">👥</span>
+            <div class="text-block">
+              <span class="title">COUCH MULTIPLAYER (1-KEYBOARD)</span>
+              <span class="desc">Pertarungan persahabatan lokal P1 vs P2</span>
+            </div>
+          </div>
+          <span class="action-tag">&gt; LOCAL</span>
+        </button>
+
+        <!-- COSMETIC SKIN SHOP BUTTON -->
+        <button id="mode-shop-btn" class="mode-card shop-accent-btn">
+          <div class="card-left">
+            <span class="emoji">🛒</span>
+            <div class="text-block">
+              <span class="title" style="color: var(--color-cyan);">CYBER COIN SKIN SHOP</span>
+              <span class="desc text-cyan">Kostumisasi warna aura, bilah pedang & partikel</span>
+            </div>
+          </div>
+          <span class="action-tag" style="background-color: var(--color-cyan); color: #000; font-weight: bold; border-radius: 4px; padding: 2px 6px;">&gt; COINS</span>
+        </button>
+
+        <!-- CARA BERMAIN CONTROLS -->
+        <button id="how-to-play-toggle" class="info-btn">
+          PANDUAN PERTANDINGAN / CONTROLS (WAD / ARROWS)
+        </button>
+      </div>
+
+      <!-- TUTORIAL PANDUAN CONTROLS -->
+      <div id="controls-tutorial" class="tutorial-box hidden animate-fade">
+        <h3>⚡ MANUAL KONTROL KEYBOARD ⚡</h3>
+        <div class="grid-col2">
+          <div class="p1-guide">
+            <h4 class="color-red">⚔️ PLAYER 1 (LEFT SIDE)</h4>
+            <span>• A / D - Jalan Kiri / Kanan</span>
+            <span>• W - Lompat Menghindar</span>
+            <span>• S (Tahan) - Blok/Undur Tangkis</span>
+            <span>• E - Tebasan Pedang Normal</span>
+            <span>• Q - EX Ultimate Strike (100% EX)</span>
+          </div>
+          <div class="p2-guide">
+            <h4 class="color-cyan">⚔️ PLAYER 2 (RIGHT SIDE)</h4>
+            <span>• ← / → Arrows - Jalan Kiri / Kanan</span>
+            <span>• ↑ Arrow - Lompat Menghindar</span>
+            <span>• ↓ Arrow (Tahan) - Blok/Undur Tangkis</span>
+            <span>• Right-Shift - Tebasan Pedang Normal</span>
+            <span>• M Key - EX Ultimate Strike (100% EX)</span>
+          </div>
+        </div>
+        <p class="footnote">Anti-Ghosting aktif. Nilai EX dikumpulkan dari tebasan masuk atau memblokir damage.</p>
+      </div>
+    </div>
+
+    <!-- SCENE 2: HERO SELECT SCREEN -->
+    <div id="scene-select" class="scene">
+      <div class="select-header">
+        <button id="select-back-btn" class="back-btn">&larr; KEMBALI</button>
+        <div class="status-mode">
+          <span class="small-text">GAME MODE ACTIVE:</span>
+          <span id="active-mode-label" class="color-red bold">SINGLE PLAYER</span>
+        </div>
+      </div>
+
+      <div class="select-field">
+        <!-- P1 STATS CARD -->
+        <div class="stats-card left-border">
+          <span class="header-tag color-red">=== PROFILE FIGHTER P1 ===</span>
+          <h2 id="p1-select-name" class="character-display-name">KAGE</h2>
+          <p id="p1-select-desc" class="character-display-desc">Prajurit bayangan katana legendaris dengan keseimbangan kecepatan.</p>
+          <div class="stats-table">
+            <div class="row"><span>BASE VITALITY</span><span id="p1-stat-hp" class="text-white">100 HP</span></div>
+            <div class="row"><span>SPEED VELOCITY</span><span id="p1-stat-speed" class="text-cyan">●●●●○</span></div>
+            <div class="row"><span>STRIKE ATTACK</span><span id="p1-stat-damage" class="text-amber">●●●○○</span></div>
+            <div class="row"><span>SPECIAL JURUS</span><span id="p1-stat-special" class="text-pink">Shadow Slash EX</span></div>
+          </div>
+        </div>
+
+        <!-- HERO SELECT GRID PANEL -->
+        <div class="grid-panel">
+          <p id="selection-banner-instruction" class="instruction">PILILAH PAHLAWAN RETRO ANDA (P1 & P2)</p>
+          
+          <div class="cards-stack">
+            <!-- FIREGHTER 1: KAGE -->
+            <div id="hero-card-kage" class="select-card active-card">
+              <div class="card-title">
+                <div class="accent-bar bg-red"></div>
+                <div class="card-names">
+                  <strong>Kage (Shadow)</strong>
+                  <span>Balanced Bladesmith</span>
+                </div>
+              </div>
+              <span id="badge-kage" class="badge-player bg-red">P1</span>
+            </div>
+
+            <!-- FIGHTER 2: RYU -->
+            <div id="hero-card-ryu" class="select-card">
+              <div class="card-title">
+                <div class="accent-bar bg-amber"></div>
+                <div class="card-names">
+                  <strong>Ryu (Nodachi)</strong>
+                  <span>Demonic Giant Masamune</span>
+                </div>
+              </div>
+              <span id="badge-ryu" class="badge-player bg-blue">P2</span>
+            </div>
+
+            <!-- FIGHTER 3: SHINOBI -->
+            <div id="hero-card-shinobi" class="select-card">
+              <div class="card-title">
+                <div class="accent-bar bg-cyan"></div>
+                <div class="card-names">
+                  <strong>Shinobi (Phantom)</strong>
+                  <span>Assassins Dagger Dash</span>
+                </div>
+              </div>
+              <span id="badge-shinobi" class="badge-player bg-blue">P2</span>
+            </div>
+          </div>
+
+          <button id="start-battle-btn" class="battle-start-btn">MEMULAI DUEL KEMATIAN ⚔️</button>
+        </div>
+
+        <!-- P2 STATS CARD -->
+        <div class="stats-card right-border">
+          <span id="p2-header-label" class="header-tag color-cyan">=== PROFILE FIGHTER P2 ===</span>
+          <h2 id="p2-select-name" class="character-display-name">RYU</h2>
+          <p id="p2-select-desc" class="character-display-desc">Prajurit raksasa pembawa Nodachi lambat namun tebasan ekstra mematikan.</p>
+          <div class="stats-table">
+            <div class="row"><span>BASE VITALITY</span><span id="p2-stat-hp" class="text-white">120 HP</span></div>
+            <div class="row"><span>SPEED VELOCITY</span><span id="p2-stat-speed" class="text-cyan">●●○○○</span></div>
+            <div class="row"><span>STRIKE ATTACK</span><span id="p2-stat-damage" class="text-amber">●●●●●</span></div>
+            <div class="row"><span>SPECIAL JURUS</span><span id="p2-stat-special" class="text-pink">Dragon Rising Storm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: GAMEPLAY ARENA -->
+    <div id="scene-game" class="scene">
+      <!-- HUD INFRASTRUCTURE -->
+      <div class="hud shadow-hud">
+        <div class="hud-panel p1-hud-align">
+          <span id="hud-p1-name" class="hud-title color-red">KAGE</span>
+          <div class="health-container">
+            <div id="hud-p1-hp-fill" class="health-fill bg-red" style="width: 100%;"></div>
+            <span id="hud-p1-hp-text" class="health-text">100 / 100 HP</span>
+          </div>
+          <div class="energy-container">
+            <div id="hud-p1-energy-fill" class="energy-fill" style="width: 0%;"></div>
+          </div>
+          <span class="energy-indicator">ULTIMATE CHG: <strong id="hud-p1-ex-text">0%</strong></span>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-timer" class="timer-bubble">60</div>
+          <span class="round-label">MATCH LIVE</span>
+        </div>
+
+        <div class="hud-panel p2-hud-align">
+          <span id="hud-p2-name" class="hud-title color-cyan">RYU</span>
+          <div class="health-container">
+            <div id="hud-p2-hp-fill" class="health-fill bg-blue" style="width: 100%;"></div>
+            <span id="hud-p2-hp-text" class="health-text">120 / 120 HP</span>
+          </div>
+          <div class="energy-container">
+            <div id="hud-p2-energy-fill" class="energy-fill" style="width: 0%;"></div>
+          </div>
+          <span class="energy-indicator">ULTIMATE CHG: <strong id="hud-p2-ex-text">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- GAME STAGE CANVAS -->
+      <div class="canvas-holder">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <!-- ESCAPE BATTLE BUTTON -->
+      <button id="escape-match-btn" class="escape-btn">🏠 KEMBALI KE MENU</button>
+
+      <!-- LOWER FAST HELPER BAR -->
+      <div class="cheatsheet">
+        <div><span class="color-red bold">P1 BAR:</span> W/A/D: Move | E: Normal | Q: ULTIMATE EX (100%)</div>
+        <div><span id="hud-p2-keys-cheat" class="color-cyan bold">AI BOT ACTIVE:</span> <span id="hud-p2-keys-detail">Tangkisan & serangan auto-prosedural</span></div>
+      </div>
+
+      <!-- ANNOUNCEMENT SCREEN (ROUND 1, GO, ETC.) -->
+      <div id="round-announcement-overlay" class="banner-overlay animate-pulse">
+        <h1 id="announcement-title" class="announcement-text">ROUND 1</h1>
+        <p id="announcement-subtitle" class="announcement-sub">TEMPA RETRO PEDANG SILHUETMU!</p>
+      </div>
+
+      <!-- K.O. OVERLAY MODAL -->
+      <div id="ko-screen-modal" class="ko-modal hidden">
+        <div class="modal-card">
+          <h2 class="ko-title">K.O. MATCH</h2>
+          <p class="p-spaced">SABRE ENERGI PADAM</p>
+          <div class="winner-con">
+            <span class="win-light">DENGAN HORMAT COMBATANT TERBAIK:</span>
+            <strong id="match-winner-name" class="champion">PLAYER 1</strong>
+          </div>
+          <div class="p-spaced color-amber font-mono" id="ko-earn-coins-text">+50 CYBER COIN DIKREDITKAN KE DOMPET DATA</div>
+          <div class="modal-buttons">
+            <button id="rematch-btn" class="rematch-btn">🔄 COUCH REMATCH</button>
+            <button id="quit-to-menu-btn" class="quit-btn">⚙️ KEMBALI KE MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: COSMETIC SKIN SHOP SCREEN --->
+    <div id="scene-shop" class="scene hidden">
+      <div class="shop-header">
+        <button id="shop-back-btn" class="back-btn">&larr; KEMBALI KE MENU</button>
+        <div class="shop-title-wrapper">
+          <div class="badge-shop">🛒 COIN SHOP SECURITY DEMO</div>
+          <h2 class="shop-headline">RETRO HARDWARE SHOP</h2>
+        </div>
+        <div class="coin-container">
+          <span class="coin-icon">💰</span>
+          <span id="shop-coin-balance" class="coin-count">150</span>
+          <span class="coin-label">CYBER COIN</span>
+        </div>
+      </div>
+
+      <div class="shop-main-layout">
+        <!-- COIN CATALOG LIST -->
+        <div class="shop-grid-panel">
+          <p class="instruction">CAMP GEAR PERMANEN (Pilih kulit skin dan equip ke P1 atau P2 secara bebas!)</p>
+          <div class="shop-items-stack" id="shop-items-grid">
+            <!-- Generated dynamically in game.js with common/rare/epic/legendary colors -->
+          </div>
+        </div>
+
+        <!-- ECO-SYSTEM CONTROLS -->
+        <div class="shop-sidebar-panel">
+          <div class="simulation-topup-card">
+            <span class="sidebar-tag color-amber">=== SIMULATOR DOMPET DATA ===</span>
+            <h3>Top-Up Saldo Koin</h3>
+            <p class="sidebar-help">Pengetesan kedaulatan koin. Klik di bawah untuk menambang koin instan untuk pengujian pembelian skin.</p>
+            
+            <div class="topup-options">
+              <button id="topup-100-btn" class="topup-btn">
+                <span class="koin-plus">+100 koin</span>
+                <span class="price-tag">SIMULATE-FREE</span>
+              </button>
+              <button id="topup-500-btn" class="topup-btn">
+                <span class="koin-plus">+500 koin</span>
+                <span class="price-tag">SIMULATE-FREE</span>
+              </button>
+            </div>
+            
+            <!-- SECURE VERIFICATION ALERT -->
+            <div id="data-integrity-badge" class="integrity-badge secure">
+              <span class="integrity-dot">●</span> INTEGRITAS DATA AMAN
+            </div>
+            
+            <div id="cheat-violation-alert" class="violation-alert hidden animate-bounce">
+              ⚠️ [SIJA SECURITY] PERINGATAN! Perubahan ilegal data koin manual melanggar salt hashing algorithm! Sistem menyita saldo Anda.
+            </div>
+          </div>
+
+          <div class="security-info-card">
+            <span class="sidebar-tag color-pink">=== SISTEM INTEGRITAS (SIJA) ===</span>
+            <h3>Security Architecture</h3>
+            <p class="security-text">
+              Pencegahan cheat manipulasi koin lokal. Data dilindungi hash tanda tangan digital <strong>Base64 Digest Token</strong> beralas garam khusus <code>SIJA_SECURE_KEY_2026</code>.
+            </p>
+            <div class="sec-stats">
+              <div class="sec-row"><span>Hashing Salt:</span><span class="text-amber">SIJA_SECURE_KEY_2026</span></div>
+              <div class="sec-row"><span>Integrity Guard:</span><span class="color-cyan" style="font-weight: bold;">Sentinel Shield Aktif</span></div>
+            </div>
+            <button id="force-re-check-btn" class="ghost-btn">🔄 Audit Tanda Tangan Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ELECTRON OFFLINE SUBFOOTER FOOTER -->
+    <div class="foot-notes">
+      SYSTEM JURUSAN SIJA (SISTEM INFORMASI, JARINGAN, DAN APLIKASI) • DESKTOP OFFLINE STANDALONE VERSION
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

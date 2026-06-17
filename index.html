@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shadow Blades 2D - Tugas SIJA</title>
+    <!-- Tailwind CSS is bundled automatically by Vite. We will also load Google Fonts for the retro style -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      /* Custom scrollbars inside grid */
+      .shop-items-stack::-webkit-scrollbar {
+        width: 6px;
+      }
+      .shop-items-stack::-webkit-scrollbar-track {
+        background: #030306;
+      }
+      .shop-items-stack::-webkit-scrollbar-thumb {
+        background: #ff0055;
+        border-radius: 3px;
+        box-shadow: 0 0 8px #ff0055;
+      }
+      .shop-items-stack::-webkit-scrollbar-thumb:hover {
+        background: #ffd700;
+        box-shadow: 0 0 12px #ffd700;
+      }
+
+      /* Card layout responsiveness */
+      .shop-items-stack {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 16px;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+        padding-right: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: #ff0055 #030306;
+      }
+
+      /* Rarity Styles of Shop Items */
+      .shop-item-card {
+        border-width: 1.5px !important;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      }
+      .shop-item-card:hover {
+        transform: translateY(-3px) !important;
+      }
+
+      .shop-item-card.rarity-common {
+        border-color: #12121f !important;
+      }
+      .shop-item-card.rarity-common:hover {
+        border-color: #3b3b55 !important;
+      }
+
+      .shop-item-card.rarity-rare {
+        border-color: rgba(38, 115, 238, 0.35) !important;
+      }
+      .shop-item-card.rarity-rare:hover {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
+      }
+
+      .shop-item-card.rarity-epic {
+        border-color: rgba(191, 0, 255, 0.32) !important;
+        background: linear-gradient(145deg, #090912, #110221) !important;
+      }
+      .shop-item-card.rarity-epic:hover {
+        border-color: #d946ef !important;
+        box-shadow: 0 0 15px rgba(217, 70, 239, 0.35) !important;
+      }
+
+      .shop-item-card.rarity-legendary {
+        border-color: rgba(254, 240, 138, 0.25) !important;
+        background: linear-gradient(145deg, #0d0c04, #1f1a07) !important;
+        animation: border-sparkle 3s infinite ease-in-out !important;
+      }
+      .shop-item-card.rarity-legendary:hover {
+        border-color: #facc15 !important;
+        box-shadow: 0 0 20px rgba(250, 204, 21, 0.45) !important;
+      }
+
+      .equipped-card {
+        border-color: rgba(34, 211, 238, 0.75) !important;
+        background-color: #061926 !important;
+        box-shadow: 0 0 22px rgba(34, 211, 238, 0.2) !important;
+      }
+
+      /* Rarity Badge Styles */
+      .rarity-badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 8px;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .rarity-badge.common {
+        background-color: #20202e;
+        color: #8f8f9f;
+      }
+      .rarity-badge.rare {
+        background-color: rgba(0, 85, 255, 0.15);
+        color: #38bdf8;
+        border: 1.2px solid rgba(0, 85, 255, 0.3);
+      }
+      .rarity-badge.epic {
+        background-color: rgba(191, 0, 255, 0.15);
+        color: #d946ef;
+        border: 1.2px solid rgba(191, 0, 255, 0.3);
+      }
+      .rarity-badge.legendary {
+        background-color: rgba(255, 215, 0, 0.12);
+        color: #facc15;
+        border: 1.2px solid rgba(255, 215, 0, 0.35);
+        box-shadow: 0 0 6px rgba(255, 215, 0, 0.2);
+      }
+
+      @keyframes border-sparkle {
+        0%, 100% {
+          border-color: rgba(250, 204, 21, 0.25);
+          box-shadow: 0 0 8px rgba(250, 204, 21, 0.05);
+        }
+        50% {
+          border-color: rgba(250, 204, 21, 0.85);
+          box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#040406] text-white overflow-hidden select-none font-sans min-h-screen flex items-center justify-center">
+
+    <!-- OVERALL WRAPPER FOR SCENES -->
+    <div class="relative w-screen h-screen bg-neutral-950 overflow-hidden flex flex-col justify-between">
+      
+      <!-- BACKGROUND AMBIENT RED MOON -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full bg-red-950/20 filter blur-[90px]"></div>
+        <div id="ambient-moon" class="absolute top-[-40px] left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-red-600/10 blur-md transition-all duration-1000"></div>
+      </div>
+
+      <!-- SOUND MUTE GLOBAL FLOATING TOGGLE -->
+      <button id="global-mute-btn" class="absolute top-4 right-4 z-50 p-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-white rounded-lg cursor-pointer transition-all flex items-center gap-1.5 text-xs font-mono">
+        <span id="mute-icon">🔊</span>
+        <span id="mute-text">SOUND ON</span>
+      </button>
+
+      <!-- SCENE 1: MAIN MENU -->
+      <div id="scene-menu" class="absolute inset-0 z-10 flex flex-col items-center justify-center px-4">
+        <div class="text-center mb-8 z-10">
+          <div class="flex items-center justify-center gap-2 text-red-500 text-xs tracking-[0.3em] font-mono mb-2">
+            ⚔️ KAGE NO KEN: SILHOUETTE DUEL
+          </div>
+          <h1 class="text-4xl md:text-6xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-neutral-400 font-sans uppercase">
+            SHADOW BLADES
+          </h1>
+          <p class="text-[10px] md:text-xs tracking-[0.25em] font-mono text-neutral-500 uppercase mt-1">
+            2D Retro Arcade Fighting Game
+          </p>
+        </div>
+
+        <!-- SELECTOR MODES -->
+        <div class="flex flex-col gap-3 w-full max-w-sm z-10">
+          <button id="mode-single-btn" class="flex items-center justify-between px-5 py-4 bg-neutral-900 hover:bg-red-950/20 border border-neutral-800 hover:border-red-900 rounded-xl transition-all cursor-pointer group text-left outline-none">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">👤</span>
+              <div>
+                <div class="font-bold text-neutral-200 group-hover:text-white text-sm transition-all">SINGLE PLAYER</div>
+                <div class="text-[11px] text-neutral-500">Duel melawan bayangan Bot AI</div>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-neutral-600 group-hover:text-red-500">&gt; START</span>
+          </button>
+
+          <button id="mode-multi-btn" class="flex items-center justify-between px-5 py-4 bg-neutral-900 hover:bg-red-950/20 border border-neutral-800 hover:border-red-900 rounded-xl transition-all cursor-pointer group text-left outline-none">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">👥</span>
+              <div>
+                <div class="font-bold text-neutral-200 group-hover:text-white text-sm transition-all">COUCH LOCAL VS</div>
+                <div class="text-[11px] text-neutral-500">P1 vs P2 (Satu Keyboard)</div>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-neutral-600 group-hover:text-red-500">&gt; START</span>
+          </button>
+
+          <!-- SHOP & TOP UP BANNER (SIJA ENHANCED) -->
+          <div class="flex flex-col gap-2 mt-0.5 p-3.5 bg-neutral-900/50 border border-neutral-800 hover:border-cyan-500/35 rounded-xl transition-all max-w-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold text-cyan-400 tracking-wider">🛒 TOKO SKIN & KOSMETIK</span>
+              <div class="flex items-center gap-1.5 bg-black/40 px-3 py-1 rounded-full border border-neutral-800">
+                <span class="text-xs">💰</span>
+                <span id="home-coin-balance" class="text-xs font-bold font-mono text-[#facc15] shadow-sm">--</span>
+                <span class="text-[8px] text-neutral-400 font-medium">KOIN</span>
+              </div>
+            </div>
+            
+            <div class="flex gap-2">
+              <button id="mode-shop-btn" class="flex-grow py-2 px-3 bg-[#0a1116] hover:bg-cyan-950/20 border border-cyan-900/50 hover:border-cyan-400 text-cyan-400 font-mono font-bold text-xs tracking-wider rounded-lg cursor-pointer transition-all flex items-center justify-center gap-1.5 uppercase outline-none">
+                KUNJUNGI TOKO
+              </button>
+              
+              <div class="flex gap-1">
+                <button id="home-topup-100-btn" class="py-2 px-2.5 bg-neutral-950 hover:bg-[#131a10] border border-neutral-800 hover:border-lime-500 text-lime-500 font-bold text-xs rounded-lg cursor-pointer transition-all outline-none" title="Tambah +100 koin fiktif">
+                  +100
+                </button>
+                <button id="home-topup-500-btn" class="py-2 px-2.5 bg-neutral-950 hover:bg-[#131a10] border border-neutral-800 hover:border-lime-500 text-lime-500 font-bold text-xs rounded-lg cursor-pointer transition-all outline-none" title="Tambah +500 koin fiktif">
+                  +500
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HOW TO PLAY TOGGLER -->
+          <button id="how-to-play-toggle" class="py-2.5 px-4 bg-[#0a0a0f] hover:bg-neutral-900 border border-neutral-900 text-neutral-400 hover:text-white rounded-lg text-xs font-mono tracking-wider cursor-pointer transition-all uppercase">
+            CARA BERMAIN / CONTROLS
+          </button>
+        </div>
+
+        <!-- CONTROLS TUTORIAL MODAL -->
+        <div id="controls-tutorial" class="hidden mt-4 p-4 bg-neutral-950 border border-neutral-905 rounded-xl w-full max-w-lg z-10 shadow-xl transition-all">
+          <h3 className="font-mono text-red-500 mb-2 border-b border-neutral-900 pb-1 text-xs">=== PANDUAN BERTARUNG ===</h3>
+          <div class="grid grid-cols-2 gap-4 text-[10px] font-mono leading-relaxed mt-2 text-neutral-400">
+            <div>
+              <span class="text-red-400 font-bold block mb-1">PLAYER 1 keys:</span>
+              - A / D : Jalan Kiri / Kanan<br />
+              - W : Lompat Ke Udara<br />
+              - S (Tahan) : Tangkis / Jongkok<br />
+              - J : Tebasan Ringan<br />
+              - K : Tebasan Berat<br />
+              - L : Tebasan Jurus (Special)
+            </div>
+            <div>
+              <span class="text-cyan-400 font-bold block mb-1">PLAYER 2 keys:</span>
+              - ← / → : Jalan Kiri / Kanan<br />
+              - ↑ : Lompat Ke Udara<br />
+              - ↓ (Tahan) : Tangkis / Jongkok<br />
+              - Numpad 1 : Tebasan Ringan<br />
+              - Numpad 2 : Tebasan Berat<br />
+              - Numpad 3 : Tebasan Jurus (Special)
+            </div>
+          </div>
+          <p class="text-[9px] text-neutral-500 font-mono mt-3 text-center leading-tight">
+            * EX Gauge (Jurus) membutuhkan 100 BAR energi hasil menyerang atau menangkis.
+          </p>
+        </div>
+      </div>
+
+      <!-- SCENE 2: HERO SELECT SCREEN -->
+      <div id="scene-select" class="hidden absolute inset-0 z-10 flex flex-col justify-between p-4 md:p-8">
+        
+        <!-- HEADER TOP BAR -->
+        <div class="flex items-center justify-between border-b border-neutral-900 pb-3">
+          <button id="select-back-btn" class="flex items-center gap-1 text-xs font-mono text-neutral-400 hover:text-red-500 cursor-pointer transition-all">
+            ← KEMBALI
+          </button>
+          <div class="text-right">
+            <span class="text-[9px] font-mono text-neutral-500 block">GAME MODE ACTIVE:</span>
+            <span id="active-mode-label" class="text-xs font-bold font-mono text-red-500 uppercase">SINGLE PLAYER</span>
+          </div>
+        </div>
+
+        <!-- SELECTION CONTAINER -->
+        <div class="grid grid-cols-12 gap-4 items-center justify-center flex-1 my-4">
+          
+          <!-- P1 PANEL STATS -->
+          <div class="col-span-12 md:col-span-4 bg-neutral-900/40 border border-neutral-900 rounded-2xl p-4 flex flex-col justify-between h-full max-h-[300px] md:max-h-full">
+            <div class="text-center">
+              <span class="text-[10px] font-mono text-red-400 block font-bold">=== PLAYER 1 ===</span>
+              <h2 id="p1-select-name" class="text-xl font-extrabold text-white mt-1">KAGE</h2>
+              <p id="p1-select-desc" class="text-[11px] text-neutral-400 italic mt-1 leading-normal">
+                Prajurit bayangan pemegang Katana seimbang dalam kecepatan dan kelincahan.
+              </p>
+            </div>
+            <div class="space-y-1.5 border-t border-neutral-900 pt-3 mt-3 text-[10px] font-mono text-neutral-400">
+              <div class="flex justify-between"><span>BASE HEALTH</span><span id="p1-stat-hp" class="text-white font-bold">100</span></div>
+              <div class="flex justify-between"><span>SPEED STEPS</span><span id="p1-stat-speed" class="text-cyan-400 font-bold">●●●●○</span></div>
+              <div class="flex justify-between"><span>TEBAS DAMAGE</span><span id="p1-stat-damage" class="text-amber-500 font-bold">●●●○○</span></div>
+              <div class="flex justify-between"><span>SPECIAL MOVE</span><span id="p1-stat-special" class="text-pink-400 font-bold">Shadow Dash Strike</span></div>
+            </div>
+          </div>
+
+          <!-- CHARACTER GRID GRID -->
+          <div class="col-span-12 md:col-span-4 flex flex-col items-center justify-center gap-3">
+            <div id="selection-banner-instruction" class="text-center mb-1 text-[11px] font-mono text-neutral-400 uppercase tracking-wide">
+              PLAYER 1 - PILIH BAYANGANMU
+            </div>
+            
+            <div class="flex flex-col gap-2.5 w-full">
+              <!-- HERO CARD 1 -->
+              <div id="hero-card-kage" class="hero-selection-card relative p-3 bg-neutral-900 border border-red-500 rounded-xl cursor-pointer hover:border-neutral-700 transition-all flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-8 bg-red-500 rounded-full shadow-lg shadow-red-500/50"></div>
+                  <div>
+                    <h4 class="font-extrabold text-sm text-neutral-200">Kage (Shadow)</h4>
+                    <span class="text-[9px] font-mono text-neutral-500 uppercase">Katana Swordsman</span>
+                  </div>
+                </div>
+                <span id="badge-kage" class="text-[9px] font-mono bg-red-500 text-black px-1 rounded font-bold uppercase">P1</span>
+              </div>
+
+              <!-- HERO CARD 2 -->
+              <div id="hero-card-ryu" class="hero-selection-card relative p-3 bg-neutral-900 border border-neutral-900 rounded-xl cursor-pointer hover:border-neutral-700 transition-all flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-8 bg-amber-500 rounded-full shadow-lg shadow-amber-500/50"></div>
+                  <div>
+                    <h4 class="font-extrabold text-sm text-neutral-200">Ryu (Nodachi)</h4>
+                    <span class="text-[9px] font-mono text-neutral-500 uppercase">Heavy Giant Blade</span>
+                  </div>
+                </div>
+                <span id="badge-ryu" class="hidden text-[9px] font-mono bg-cyan-400 text-black px-1 rounded font-bold uppercase">P2</span>
+              </div>
+
+              <!-- HERO CARD 3 -->
+              <div id="hero-card-shinobi" class="hero-selection-card relative p-3 bg-neutral-900 border border-neutral-900 rounded-xl cursor-pointer hover:border-neutral-700 transition-all flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-2.5 h-8 bg-cyan-400 rounded-full shadow-lg shadow-cyan-500/50"></div>
+                  <div>
+                    <h4 class="font-extrabold text-sm text-neutral-200">Shinobi (Phantom)</h4>
+                    <span class="text-[9px] font-mono text-neutral-500 uppercase">Twin Electric Daggers</span>
+                  </div>
+                </div>
+                <span id="badge-shinobi" class="hidden text-[9px] font-mono bg-cyan-400 text-black px-1 rounded font-bold uppercase">P2</span>
+              </div>
+            </div>
+
+            <!-- GO FIGHT BUTTON -->
+            <button id="start-battle-btn" class="w-full py-3.5 bg-red-620 text-neutral-950 font-black tracking-widest text-xs rounded-xl cursor-pointer shadow-lg hover:brightness-110 active:scale-95 transition-all uppercase" style="background-color: #ef4444;">
+              MULAI DUEL MAUT ⚔️
+            </button>
+          </div>
+
+          <!-- P2 PANEL STATS -->
+          <div class="col-span-12 md:col-span-4 bg-neutral-900/40 border border-neutral-900 rounded-2xl p-4 flex flex-col justify-between h-full max-h-[300px] md:max-h-full">
+            <div class="text-center">
+              <span id="p2-header-label" class="text-[10px] font-mono text-cyan-400 block font-bold">=== BOT OPPONENT ===</span>
+              <h2 id="p2-select-name" class="text-xl font-extrabold text-white mt-1">RYU</h2>
+              <p id="p2-select-desc" class="text-[11px] text-neutral-400 italic mt-1 leading-normal">
+                Prajurit Nodachi raksasa. Serangan lambat tetapi memiliki jangkauan jauh serta tebasan fatal.
+              </p>
+            </div>
+            <div class="space-y-1.5 border-t border-neutral-900 pt-3 mt-3 text-[10px] font-mono text-neutral-400">
+              <div class="flex justify-between"><span>BASE HEALTH</span><span id="p2-stat-hp" class="text-white font-bold">120</span></div>
+              <div class="flex justify-between"><span>SPEED STEPS</span><span id="p2-stat-speed" class="text-cyan-400 font-bold">●●●○○</span></div>
+              <div class="flex justify-between"><span>TEBAS DAMAGE</span><span id="p2-stat-damage" class="text-amber-500 font-bold">●●●●●</span></div>
+              <div class="flex justify-between"><span>SPECIAL MOVE</span><span id="p2-stat-special" class="text-pink-400 font-bold">Dragon Rising Swing</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="text-[9px] text-neutral-600 font-mono text-center mb-1">
+          * Klik Kartu untuk memilih. Tekan MULAI DUEL MAUT untuk memasuki arena.
+        </div>
+      </div>
+
+      <!-- SCENE 3: GAMEPLAY CANVASES -->
+      <div id="scene-game" class="hidden absolute inset-0 z-10 flex flex-col justify-between p-4 bg-[#020204]">
+        
+        <!-- HUD PANEL WRAPPER -->
+        <div class="grid grid-cols-12 gap-3 items-center z-20 pointer-events-none">
+          
+          <!-- P1 STATUS PANEL -->
+          <div class="col-span-5 flex flex-col items-end text-right">
+            <span id="hud-p1-name" class="text-xs font-mono font-bold text-red-500 tracking-wider">KAGE</span>
+            <!-- Health Bar -->
+            <div class="w-full h-4 bg-neutral-950 border border-neutral-900 relative rounded-sm mt-1 overflow-hidden flex justify-end">
+              <div id="hud-p1-hp-fill" class="h-full bg-red-500 transition-all duration-75" style="width: 100%;"></div>
+              <span id="hud-p1-hp-text" class="absolute left-2 top-0 text-[9px] font-mono font-bold leading-relaxed text-neutral-300">100 / 100 HP</span>
+            </div>
+            <!-- Energy Bar -->
+            <div class="w-[80%] h-1.5 bg-neutral-950 border border-neutral-900/60 rounded-full mt-1.5 overflow-hidden">
+              <div id="hud-p1-energy-fill" class="h-full bg-cyan-400" style="width: 0%;"></div>
+            </div>
+            <div class="text-[8px] font-mono text-neutral-500 mt-0.5">EX ENERGY: <span id="hud-p1-ex-text">0%</span></div>
+          </div>
+
+          <!-- TIMER DISPLAY -->
+          <div class="col-span-2 flex flex-col items-center">
+            <div id="hud-timer" class="w-12 h-12 rounded-full border border-neutral-900 bg-neutral-950 flex items-center justify-center font-mono font-black text-xl text-red-500 shadow-md">
+              99
+            </div>
+            <span class="text-[8px] font-mono text-neutral-500 uppercase tracking-widest mt-1">ROUND 1</span>
+          </div>
+
+          <!-- P2 STATUS PANEL -->
+          <div class="col-span-5 flex flex-col items-start text-left">
+            <span id="hud-p2-name" class="text-xs font-mono font-bold text-cyan-400 tracking-wider">RYU</span>
+            <!-- Health Bar -->
+            <div class="w-full h-4 bg-neutral-950 border border-neutral-900 relative rounded-sm mt-1 overflow-hidden">
+              <div id="hud-p2-hp-fill" class="h-full bg-cyan-500 transition-all duration-75" style="width: 100%;"></div>
+              <span id="hud-p2-hp-text" class="absolute right-2 top-0 text-[9px] font-mono font-bold leading-relaxed text-neutral-300">120 / 120 HP</span>
+            </div>
+            <!-- Energy Bar -->
+            <div class="w-[80%] h-1.5 bg-neutral-950 border border-neutral-900/60 rounded-full mt-1.5 overflow-hidden">
+              <div id="hud-p2-energy-fill" class="h-full bg-cyan-100" style="width: 0%;"></div>
+            </div>
+            <div class="text-[8px] font-mono text-neutral-500 mt-0.5">EX ENERGY: <span id="hud-p2-ex-text">0%</span></div>
+          </div>
+
+        </div>
+
+        <!-- CANVAS WRAPPER CONTEXT CONTAINER -->
+        <div class="absolute inset-0 z-10 w-full h-full">
+          <canvas id="game-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+
+        <!-- BOTTOM CONTROLS CHEATSHEET -->
+        <div class="absolute bottom-2 left-6 right-6 flex justify-between z-20 pointer-events-none text-[8px] font-mono text-neutral-600 opacity-60">
+          <div>
+            <span class="text-red-400 font-bold block mb-0.5">P1 (Kiri)</span>
+            W/A/S/D: Bergerak/Block | J: Light | K: Heavy | L: SPECIAL EX
+          </div>
+          <div>
+            <span class="text-cyan-400 font-bold block mb-0.5" id="hud-p2-keys-cheat">AI OPPONENT ACTIVE</span>
+            <span id="hud-p2-keys-detail">Dynamic CPU Fighting Engine</span>
+          </div>
+        </div>
+
+        <!-- MENU QUIT FLOATING TOP HEADER BUTTON -->
+        <div class="absolute top-4 left-4 z-20">
+          <button id="escape-match-btn" class="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-950 border border-neutral-900 hover:border-red-950 text-neutral-400 hover:text-white rounded-lg text-[10px] font-mono tracking-wider cursor-pointer transition-all uppercase">
+            🏠 MENU
+          </button>
+        </div>
+
+        <!-- ROUND ANNOUNCEMENTS BANNER OVERLAY -->
+        <div id="round-announcement-overlay" class="absolute inset-0 z-30 flex items-center justify-center bg-black/25 pointer-events-none transition-opacity duration-300">
+          <div class="text-center">
+            <h1 id="announcement-title" class="text-5xl md:text-7xl font-sans font-black tracking-widest text-red-500 uppercase filter drop-shadow-[0_0_12px_#ef4444] animate-pulse">
+              ROUND 1
+            </h1>
+            <p id="announcement-subtitle" class="text-[10px] font-mono text-neutral-400 uppercase tracking-[0.4em] mt-3">
+              SIAPKAN PEDANG BAYANGANMU!
+            </p>
+          </div>
+        </div>
+
+        <!-- KO GAME OVER SCREEN DIALOG MODAL -->
+        <div id="ko-screen-modal" class="hidden absolute inset-0 z-45 flex items-center justify-center bg-black/80">
+          <div class="w-full max-w-sm bg-neutral-950 border border-red-950/70 p-6 md:p-8 rounded-2xl text-center shadow-2xl animate-fade-in relative">
+            <div class="flex items-center justify-center gap-1.5 text-red-500 mb-2">
+              <span class="text-3xl font-black italic tracking-widest text-red-500 filter drop-shadow-[0_0_10px_#ef4444]">
+                K.O. MATCH
+              </span>
+            </div>
+            
+            <p class="text-[10px] font-mono text-neutral-500 tracking-widest uppercase mb-4">
+              PERMAINAN SELESAI
+            </p>
+
+            <!-- MATCH WINNER CONTAINER -->
+            <div class="p-3 bg-neutral-900 border border-neutral-900 rounded-xl mb-5 text-center">
+              <div class="text-[9px] font-mono text-neutral-500 uppercase tracking-wider mb-0.5">SANG JUARA BAYANGAN:</div>
+              <div id="match-winner-name" class="text-lg font-extrabold text-white">PLAYER 1</div>
+            </div>
+
+            <!-- ACTION BUTTON OPTIONS -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button id="rematch-btn" class="flex-1 py-3 px-4 bg-red-630 hover:bg-red-500 text-black font-black text-xs tracking-wider rounded-xl cursor-pointer transition-all flex items-center justify-center gap-1.5 uppercase" style="background-color: #ef4444;">
+                🔄 REMATCH
+              </button>
+              <button id="quit-to-menu-btn" class="flex-1 py-3 px-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white font-bold text-xs tracking-wider rounded-xl cursor-pointer transition-all flex items-center justify-center gap-1.5 uppercase">
+                ⚙️ MENU UTAMA
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SCENE 4: SKIN SHOP SCREEN (PURE COSMETIC & SECURITY DEMO) -->
+      <div id="scene-shop" class="hidden absolute inset-0 z-40 bg-[#030306] flex flex-col p-6 overflow-y-auto">
+        <div class="shop-header flex items-center justify-between border-b border-neutral-900 pb-3 mb-4">
+          <button id="shop-back-btn" class="flex items-center gap-1 text-xs font-mono text-neutral-400 hover:text-cyan-400 cursor-pointer transition-all outline-none">
+            ← MENU UTAMA
+          </button>
+          <div class="shop-title-wrapper flex-grow ml-5">
+            <div class="badge-shop font-mono text-cyan-400 text-[10px] tracking-widest font-bold uppercase mb-0.5">🛒 REPOSITORI KOSMETIK (SIJA SECURE)</div>
+            <h2 class="shop-headline text-xl md:text-2xl font-black uppercase text-white font-sans tracking-tight">SHADOW BLADES SHOP</h2>
+          </div>
+          <div class="coin-container flex items-center gap-2 bg-neutral-900/60 border border-neutral-800 rounded-full px-4 py-1.5 shadow-inner">
+            <span class="coin-icon text-sm">💰</span>
+            <span id="shop-coin-balance" class="coin-count font-mono font-bold text-[#facc15] text-base">0</span>
+            <span class="coin-label text-[9px] text-[#a0a0b0] tracking-[0.1em] font-medium uppercase">KOIN</span>
+          </div>
+        </div>
+
+        <div class="shop-main-layout grid grid-cols-1 md:grid-cols-12 gap-5 overflow-auto flex-grow">
+          <!-- LEFT: SKIN GRID -->
+          <div class="shop-grid-panel col-span-1 md:col-span-8 flex flex-col gap-3 overflow-y-auto pr-1">
+            <p class="text-[9px] font-mono text-zinc-500 uppercase tracking-wider mb-1">SKIN GEAR & COSMETIC PRESET (100% BALANCED - NO PAY-TO-WIN)</p>
+            <div class="shop-items-stack flex flex-col gap-3">
+              <!-- Programmatic skins generated by cosmetic-shop.js -->
+            </div>
+          </div>
+
+          <!-- RIGHT: SIMULATION TOP-UP & SECURITY COMPLIANCE -->
+          <div class="shop-sidebar-panel col-span-1 md:col-span-4 flex flex-col gap-4">
+            
+            <div class="simulation-topup-card bg-neutral-900/40 border border-neutral-900/85 rounded-xl p-4 flex flex-col">
+              <span class="sidebar-tag font-mono text-[9px] text-[#facc15] uppercase tracking-wider mb-1">=== SIMULASI DEPOSIT ===</span>
+              <h3 class="text-sm font-bold text-white mb-1.5">Top-Up Saldo Koin</h3>
+              <p class="sidebar-help text-[11px] text-zinc-400 leading-normal mb-3">Simulasi seketika pengiriman koin fiktif untuk melatih transaksi ekonomi aman berbasis tanda tangan kriptografis.</p>
+              
+              <div class="topup-options grid grid-cols-2 gap-2.5 mb-3.5">
+                <button id="topup-100-btn" class="topup-btn bg-neutral-950 hover:bg-[#131a10] border border-neutral-800 hover:border-lime-500 p-2 text-center rounded-lg cursor-pointer transition-all flex flex-col items-center">
+                  <span class="koin-plus font-bold text-lime-500 text-xs font-mono">+100 koin</span>
+                  <span class="price-tag text-[9px] text-zinc-500">SIMULASI</span>
+                </button>
+                <button id="topup-500-btn" class="topup-btn bg-neutral-950 hover:bg-[#131a10] border border-neutral-800 hover:border-lime-500 p-2 text-center rounded-lg cursor-pointer transition-all flex flex-col items-center">
+                  <span class="koin-plus font-bold text-lime-500 text-xs font-mono">+500 koin</span>
+                  <span class="price-tag text-[9px] text-zinc-500">SIMULASI</span>
+                </button>
+              </div>
+              
+              <!-- COIN CHEAT DETECTED INDICATOR -->
+              <div id="data-integrity-badge" class="integrity-badge secure text-[10px] font-mono bg-emerald-950/20 text-[#84cc16] border border-emerald-900 px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 font-bold uppercase">
+                <span class="integrity-dot text-xs text-[#84cc16]">●</span> INTEGRITAS DATA AMAN
+              </div>
+            </div>
+
+            <div class="security-info-card bg-neutral-900/40 border border-neutral-900/85 rounded-xl p-4 flex flex-col">
+              <span class="sidebar-tag font-mono text-[9px] text-pink-500 uppercase tracking-wider mb-1">=== PROTOKOL KEAMANAN ===</span>
+              <h3 class="text-sm font-bold text-white mb-1.5">Integrity & Cryptographic</h3>
+              <p class="security-text text-[11px] text-zinc-400 leading-relaxed mb-3">
+                Kombinasi <strong>Base64 Cipher + SHA Salted Signature Digest</strong>. Memodifikasi nilai LocalStorage secara paksa di DevTools browser akan memicu auto-cheat catch system, koin di-reset menjadi nol.
+              </p>
+              <div class="sec-stats bg-neutral-950 border border-neutral-900 rounded-lg p-2.5 flex flex-col gap-1.5 leading-none">
+                <div class="sec-row flex justify-between text-[10px] font-mono"><span class="text-zinc-500">Kriptografi:</span><span class="text-zinc-300">Base64 Encode</span></div>
+                <div class="sec-row flex justify-between text-[10px] font-mono"><span class="text-zinc-500">Garam Kunci:</span><span class="text-zinc-300">Crypto-Salt</span></div>
+                <div class="sec-row flex justify-between text-[10px] font-mono"><span class="text-zinc-500">Keamanan:</span><span class="text-[#22d3ee] font-bold">Sentinel Live</span></div>
+              </div>
+              <button id="force-re-check-btn" class="ghost-btn mt-3 py-1.5 border border-dashed border-zinc-800 hover:border-cyan-400 text-zinc-500 hover:text-cyan-400 rounded-lg text-[9px] font-mono cursor-pointer transition-all uppercase">
+                ⚠️ Verifikasi Integrity Token
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER NOTE -->
+      <div id="school-footer" class="absolute bottom-4 left-6 z-15 text-[9px] font-mono text-neutral-600 leading-tight select-none pointer-events-none">
+        JURUSAN SIJA (SISTEM INFORMASI, JARINGAN, DAN APLIKASI)<br />
+        TUGAS ARCHITECTURE GAME RETRO BY WARRIOR DEVELOPER
+      </div>
+
+    </div>
+
+    <!-- SECURITY & ECONOMY MODULE (SIJA) -->
+    <script src="/cosmetic-shop.js"></script>
+    <!-- MAIN GAME MODULE INJECTION -->
+    <script type="module" src="/src/game.ts"></script>
+  </body>
+</html>
